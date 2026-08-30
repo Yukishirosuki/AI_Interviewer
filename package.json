@@ -1,12 +1,17 @@
 {
-  "name": "interview",
+  "name": "secondtake",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "SecondTake - AI 面试官（表达版），会点评你怎么说",
+  "main": "server/index.js",
   "scripts": {
+    "start": "node server/index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
+  "keywords": [
+    "interview",
+    "ai",
+    "speech"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
@@ -15,8 +20,6 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "openai": "^7.8.0",
-    "playwright-core": "^1.62.1",
     "ws": "^8.21.3"
   }
 }

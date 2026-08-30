@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 面试官 · 表达版</title>
+  <title>SecondTake · AI 面试官</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -11,7 +11,7 @@
     <div class="brand">
       <span class="logo">面</span>
       <div>
-        <div class="brand-name">AI 面试官 · 表达版</div>
+        <div class="brand-name">SecondTake</div>
         <div class="brand-sub">会点评你怎么说，而不是只会出题</div>
       </div>
     </div>
@@ -21,94 +21,139 @@
     </div>
   </header>
 
-  <main id="app" class="app">
-    <!-- intro -->
-    <section id="screen-intro" class="screen active">
-      <div class="intro-hero">
-        <h2>一场 3 题的微信面试</h2>
-        <p class="muted">像微信聊天一样。AI 面试官发问（有声音）→ 3 秒倒计时 → 自动开始录音 → 你停顿 5 秒自动结束 → 问下一题。</p>
-        <div class="intro-points">
-          <div class="intro-point"><span class="ip-ico">🗣</span><div><b>面试官语音发问</b><div class="muted-sm">3 道最常见的问题，像真人连问</div></div></div>
-          <div class="intro-point"><span class="ip-ico">⏱</span><div><b>自动录音</b><div class="muted-sm">倒计时后开录，停 5 秒自动提交</div></div></div>
-          <div class="intro-point"><span class="ip-ico">📝</span><div><b>逐题四层诊断 + 同题重答复盘</b><div class="muted-sm">第1轮诊断，第2轮带提示重答，结束对比复盘</div></div></div>
-        </div>
-        <button class="btn btn-primary btn-block btn-lg" id="btn-start">开始面试</button>
-        <div class="muted center" style="margin-top:12px">允许麦克风。Chrome 体验最佳，请调高音量。</div>
-      </div>
-    </section>
+  <!-- top-level tab views (below topbar, above bottom nav) -->
+  <main id="views" class="views">
+    <!-- practice flow lives here -->
+    <div id="view-practice" class="view active">
+      <main id="app" class="app">
+        <!-- intro -->
+        <section id="screen-intro" class="screen active">
+          <div class="intro-hero">
+            <h2>一场 3 题的微信面试</h2>
+            <p class="muted">像微信聊天一样。AI 面试官发问（有声音）→ 3 秒倒计时 → 自动开始录音 → 你停顿 5 秒自动结束 → 问下一题。</p>
+            <div class="intro-points">
+              <div class="intro-point"><span class="ip-ico">🗣</span><div><b>面试官语音发问</b><div class="muted-sm">3 道最常见的问题，像真人连问</div></div></div>
+              <div class="intro-point"><span class="ip-ico">⏱</span><div><b>自动录音</b><div class="muted-sm">倒计时后开录，停 5 秒自动提交</div></div></div>
+              <div class="intro-point"><span class="ip-ico">📝</span><div><b>逐题四层诊断 + 同题重答复盘</b><div class="muted-sm">第1轮诊断，第2轮带提示重答，结束对比复盘</div></div></div>
+            </div>
+            <button class="btn btn-primary btn-block btn-lg" id="btn-start">开始面试</button>
+            <div class="muted center" style="margin-top:12px">允许麦克风。Chrome 体验最佳，请调高音量。</div>
+          </div>
+        </section>
 
-    <!-- chat interview room -->
-    <section id="screen-chat" class="screen">
-      <div class="chat-head" id="chat-head">
-        <span class="chat-avatar">面</span>
-        <div>
-          <div class="chat-name">面试官</div>
-          <div class="chat-status" id="chat-status">正在开始…</div>
-        </div>
-      </div>
+        <!-- chat interview room -->
+        <section id="screen-chat" class="screen">
+          <div class="chat-head" id="chat-head">
+            <span class="chat-avatar">面</span>
+            <div>
+              <div class="chat-name">面试官</div>
+              <div class="chat-status" id="chat-status">正在开始…</div>
+            </div>
+          </div>
+          <div class="chat-body" id="chat-body"></div>
+          <div class="chat-bottom">
+            <div class="chat-timer" id="chat-timer" hidden>
+              <div class="timer-label" id="timer-label">3</div>
+              <div class="timer-hint" id="timer-hint">准备开始…</div>
+            </div>
+            <div class="chat-rec-status" id="rec-status">录音中…</div>
+          </div>
+        </section>
 
-      <div class="chat-body" id="chat-body">
-        <!-- messages injected here -->
-      </div>
+        <!-- diagnosis report -->
+        <section id="screen-diagnosis" class="screen">
+          <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div class="loading-text">正在逐题分析你的回答…</div>
+          </div>
+          <div class="analysis" id="analysis" hidden>
+            <div class="section-heading">3 题诊断报告</div>
+            <div id="diag-list"></div>
+            <div class="actions">
+              <button class="btn btn-primary btn-block" id="btn-go-round2">进入第 2 轮：同题重答</button>
+            </div>
+          </div>
+        </section>
 
-      <div class="chat-bottom">
-        <div class="chat-timer" id="chat-timer" hidden>
-          <div class="timer-label" id="timer-label">3</div>
-          <div class="timer-hint" id="timer-hint">准备开始…</div>
-        </div>
-        <div class="chat-rec-status" id="rec-status">录音中…</div>
-      </div>
-    </section>
+        <!-- round 2 chat -->
+        <section id="screen-round2" class="screen">
+          <div class="chat-head">
+            <span class="chat-avatar">面</span>
+            <div>
+              <div class="chat-name">面试官</div>
+              <div class="chat-status">第 2 轮 · 带提示重答</div>
+            </div>
+          </div>
+          <div class="chat-body" id="chat-body2"></div>
+          <div class="chat-bottom">
+            <div class="chat-timer" id="chat-timer2" hidden>
+              <div class="timer-label" id="timer-label2">3</div>
+              <div class="timer-hint" id="timer-hint2">准备开始…</div>
+            </div>
+            <div class="chat-rec-status" id="rec-status2">录音中…</div>
+          </div>
+        </section>
 
-    <!-- diagnosis report (per question, shown in chat after round 1) -->
-    <section id="screen-diagnosis" class="screen">
-      <div class="loading" id="loading">
-        <div class="spinner"></div>
-        <div class="loading-text">正在逐题分析你的回答…</div>
-      </div>
-      <div class="analysis" id="analysis" hidden>
-        <div class="section-heading">3 题诊断报告</div>
-        <div id="diag-list"></div>
-        <div class="actions">
-          <button class="btn btn-primary btn-block" id="btn-go-round2">进入第 2 轮：同题重答</button>
-        </div>
-      </div>
-    </section>
+        <!-- round 2 review -->
+        <section id="screen-review" class="screen">
+          <div class="loading" id="rev-loading">
+            <div class="spinner"></div>
+            <div class="loading-text">正在对比两轮回答，生成复盘…</div>
+          </div>
+          <div class="analysis" id="review" hidden>
+            <div class="section-heading">第 2 轮复盘</div>
+            <div id="review-list"></div>
+            <div class="actions">
+              <button class="btn btn-primary btn-block" id="btn-replay">再来一场</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
 
-    <!-- round 2 chat -->
-    <section id="screen-round2" class="screen">
-      <div class="chat-head">
-        <span class="chat-avatar">面</span>
-        <div>
-          <div class="chat-name">面试官</div>
-          <div class="chat-status">第 2 轮 · 带提示重答</div>
+    <!-- summary tab -->
+    <div id="view-summary" class="view">
+      <div class="report-wrap">
+        <h2 class="view-title">学习总结</h2>
+        <div id="summary-empty" class="empty-state" hidden>还没有学习记录。先去「练习」答一场，这里会生成你的进步曲线和问题总结。</div>
+        <div id="summary-content" hidden>
+          <!-- progress curve -->
+          <div class="panel">
+            <div class="panel-title">📈 首轮扣题分趋势</div>
+            <div id="curve-chart"></div>
+            <div class="panel-note" id="curve-note"></div>
+          </div>
+          <!-- frequent issues -->
+          <div class="panel">
+            <div class="panel-title">🔁 你经常出现的问题</div>
+            <div id="summary-issues"></div>
+          </div>
+          <!-- per-category avg -->
+          <div class="panel">
+            <div class="panel-title">📊 各题型平均扣题分</div>
+            <div id="summary-categories"></div>
+          </div>
         </div>
       </div>
-      <div class="chat-body" id="chat-body2"></div>
-      <div class="chat-bottom">
-        <div class="chat-timer" id="chat-timer2" hidden>
-          <div class="timer-label" id="timer-label2">3</div>
-          <div class="timer-hint" id="timer-hint2">准备开始…</div>
-        </div>
-        <div class="chat-rec-status" id="rec-status2">录音中…</div>
-      </div>
-    </section>
+    </div>
 
-    <!-- round 2 review: per-question improvement / remaining / practice -->
-    <section id="screen-review" class="screen">
-      <div class="loading" id="rev-loading">
-        <div class="spinner"></div>
-        <div class="loading-text">正在对比两轮回答，生成复盘…</div>
+    <!-- review bank tab -->
+    <div id="view-reviewbank" class="view">
+      <div class="report-wrap">
+        <h2 class="view-title">低分题回顾</h2>
+        <p class="muted" style="margin-bottom:14px">把你扣题分低于 60 的题整理在这里，点开看当时的原话、漏点和处方，反复反刍。</p>
+        <div id="reviewbank-empty" class="empty-state" hidden>暂时没有低于 60 分的题。继续保持，或去答一场。</div>
+        <div id="reviewbank-list"></div>
       </div>
-      <div class="analysis" id="review" hidden>
-        <div class="section-heading">第 2 轮复盘</div>
-        <div id="review-list"></div>
-        <div class="actions">
-          <button class="btn btn-primary btn-block" id="btn-replay">再来一场</button>
-        </div>
-      </div>
-    </section>
+    </div>
   </main>
+
+  <!-- bottom tab nav -->
+  <nav class="tabbar">
+    <button class="tab active" data-view="practice"><span class="tab-ico">🎤</span><span>练习</span></button>
+    <button class="tab" data-view="summary"><span class="tab-ico">📊</span><span>总结</span></button>
+    <button class="tab" data-view="reviewbank"><span class="tab-ico">📚</span><span>回顾</span></button>
+  </nav>
 
   <script src="app.js"></script>
 </body>
