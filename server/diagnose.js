@@ -19,7 +19,13 @@ const REVIEW_PROMPT = fs.readFileSync(REVIEW_PATH, 'utf8');
 let client = null;
 function getClient() {
   if (!client) {
-    client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+    // Support a custom Anthropic-compatible gateway (e.g. a proxy) via
+    // ANTHROPIC_BASE_URL. If unset, the SDK defaults to api.anthropic.com.
+    const opts = { apiKey: process.env.ANTHROPIC_API_KEY };
+    if (process.env.ANTHROPIC_BASE_URL) {
+      opts.baseURL = process.env.ANTHROPIC_BASE_URL;
+    }
+    client = new Anthropic(opts);
   }
   return client;
 }
